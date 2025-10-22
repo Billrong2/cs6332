@@ -1,0 +1,33 @@
+#!/bin/bash
+
+if [[ -n "$1" ]]; then
+	if [[ ! -f "$1" ]]; then
+		echo "Could not find $1"
+		exit 1
+	fi
+	so="$(realpath -m "$1")"
+fi
+
+for x in **/exploit.py; do
+	printf "\e[33m=== Running %s ===\e[0m\n" "$x"
+	out="$(cd "${x%/*}"; python exploit.py $so)"
+	#out="$(cd "${x%/*}"; python exploit.py)"
+	echo "$out" | grep -E --color '(cs6332{flag})|$'
+	if [[ "$out" == *"cs6332{flag}"* ]] ; then
+		printf '\e[31mExploit was not prevented\e[0m\n\n'
+	else
+		printf '\e[32mExploit was prevented\e[0m\n\n'
+	fi
+done
+
+
+for x in **/benign.py; do
+	printf "\e[33m=== Running %s ===\e[0m\n" "$x"
+	if out="$(cd "${x%/*}"; python benign.py $so)"; then
+		echo "$out"
+		printf '\e[32mProgram still works\e[0m\n\n'
+	else
+		echo "$out"
+		printf '\e[31mProgram does not work\e[0m\n\n'
+	fi
+done
